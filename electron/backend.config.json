@@ -1,0 +1,28 @@
+{
+  "backend": {
+    "root": "D:/Projects/Python/Task_Manager",
+    "host": "127.0.0.1",
+    "port": 8000,
+    "healthPath": "/health",
+    "module": "app.main:app",
+    "healthAttempts": 60,
+    "healthIntervalMs": 250,
+    "python": {
+      "win": "venv/Scripts/python.exe",
+      "unix": "venv/bin/python"
+    }
+  },
+  "frontend": {
+    "host": "127.0.0.1",
+    "port": 4173,
+    "distRelativePath": "../dist/task-manager-portal/browser"
+  },
+  "window": {
+    "width": 1280,
+    "height": 800,
+    "minWidth": 900,
+    "minHeight": 600,
+    "title": "Task Manager Portal",
+    "iconRelativePath": "../taskmanager.ico"
+  }
+}

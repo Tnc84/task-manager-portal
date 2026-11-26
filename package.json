@@ -12,7 +12,7 @@
     "test": "ng test",
     "electron": "electron .",
     "electron:dev": "ng build --configuration development && electron .",
-    "electron:pack": "ng build && electron-builder --win",
+    "electron:pack": "ng build && node electron/pack-win.js",
     "desktop": "npm run electron:pack"
   },
   "prettier": {
@@ -58,7 +58,7 @@
     "appId": "com.taskmanager.portal",
     "productName": "Task Manager Portal",
     "directories": {
-      "output": "C:/Temp/task-manager-portal-desktop"
+      "output": "desktop-build"
     },
     "files": [
       "electron/**/*",

@@ -99,12 +99,14 @@ npm run electron:pack
 
 **Where to find the `.exe` after build:**
 
-Output folder: `C:\Temp\task-manager-portal-desktop\`
+Output folder: `desktop-build/` (project root; gitignored)
 
 | File | Description |
 |------|-------------|
 | `TaskManagerPortal-Portable.exe` | Portable app — double-click, no install |
 | `Task Manager Portal Setup 1.0.0.exe` | Installer — creates Desktop + Start Menu shortcuts |
+
+> On Windows, packaging stages in a temp folder first (avoids file locks), then copies the `.exe` files into `desktop-build/`.
 
 **Development (Electron window, without packaging):**
 
@@ -113,9 +115,10 @@ npm run electron:dev
 ```
 
 **Notes:**
-- Double-clicking the `.exe` starts the desktop window and a local static server on `http://127.0.0.1:4173`.
-- The FastAPI backend on `http://localhost:8000` must still be running separately (or set `TASK_MANAGER_BACKEND_CMD` so Electron can start it).
-- App icon: `taskmanager.ico`
+- Double-clicking the `.exe` / starting Electron also launches the FastAPI backend, then opens the UI.
+- **Single source of truth** for desktop runtime settings: `electron/backend.config.json` (backend path/port, frontend port, window size/title/icon).
+- For the packaged `.exe`, set `backend.root` to an **absolute** path (example: `D:/Projects/Python/Task_Manager`), because relative paths break inside the packaged app.
+- Closing the desktop app stops the backend process it started. PostgreSQL must also be running if the API uses it.
 
 ## 📁 Project Structure
 
