@@ -84,6 +84,39 @@ ng build --configuration production
 
 The build artifacts will be stored in the `dist/` directory.
 
+### Desktop Application (Windows `.exe`)
+
+The `.exe` is **not** stored in Git. Anyone who clones the repo must build it locally.
+
+**Requirements:** Node.js + npm installed (same as web app).
+
+**Build the desktop app:**
+
+```bash
+npm install
+npm run electron:pack
+```
+
+**Where to find the `.exe` after build:**
+
+Output folder: `C:\Temp\task-manager-portal-desktop\`
+
+| File | Description |
+|------|-------------|
+| `TaskManagerPortal-Portable.exe` | Portable app — double-click, no install |
+| `Task Manager Portal Setup 1.0.0.exe` | Installer — creates Desktop + Start Menu shortcuts |
+
+**Development (Electron window, without packaging):**
+
+```bash
+npm run electron:dev
+```
+
+**Notes:**
+- Double-clicking the `.exe` starts the desktop window and a local static server on `http://127.0.0.1:4173`.
+- The FastAPI backend on `http://localhost:8000` must still be running separately (or set `TASK_MANAGER_BACKEND_CMD` so Electron can start it).
+- App icon: `taskmanager.ico`
+
 ## 📁 Project Structure
 
 ```

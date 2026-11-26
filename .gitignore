@@ -2,6 +2,8 @@
 
 # Compiled output
 /dist
+/release
+/desktop-dist
 /tmp
 /out-tsc
 /bazel-out
