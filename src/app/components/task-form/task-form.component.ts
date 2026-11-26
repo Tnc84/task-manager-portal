@@ -42,6 +42,7 @@ export class TaskFormComponent implements OnInit {
       title: ['', [Validators.required, Validators.minLength(3)]],
       description: [''],
       priority: ['medium', Validators.required],
+      status: ['todo', Validators.required],
       due_date: [''],
       owner_id: [null, Validators.required],
       is_completed: [false]
@@ -83,6 +84,7 @@ export class TaskFormComponent implements OnInit {
           title: task.title,
           description: task.description,
           priority: task.priority,
+          status: task.status || (task.is_completed ? 'done' : 'todo'),
           due_date: dueDate,
           owner_id: task.owner_id,
           is_completed: task.is_completed
@@ -108,6 +110,7 @@ export class TaskFormComponent implements OnInit {
 
     this.isSubmitting = true;
     const formValue = this.taskForm.value;
+    formValue.is_completed = formValue.status === 'done';
 
     // Convert datetime-local to ISO 8601
     if (formValue.due_date) {

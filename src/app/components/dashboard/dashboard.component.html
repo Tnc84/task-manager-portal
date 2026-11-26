@@ -6,45 +6,35 @@
 
   <!-- Statistics Cards -->
   <div class="stats-grid" *ngIf="stats$ | async as stats">
-    <div class="stat-card stat-card-primary">
-      <div class="stat-icon">📊</div>
+    <a class="stat-card stat-card-primary stat-card-clickable"
+       routerLink="/tasks"
+       [queryParams]="{ status: 'todo' }">
+      <div class="stat-icon">📝</div>
       <div class="stat-content">
-        <h3>{{ stats.totalTasks }}</h3>
-        <p>Total Tasks</p>
+        <h3>{{ stats.todoTasks }}</h3>
+        <p>To Do</p>
       </div>
-    </div>
+    </a>
 
-    <div class="stat-card stat-card-success">
+    <a class="stat-card stat-card-warning stat-card-clickable"
+       routerLink="/tasks"
+       [queryParams]="{ status: 'in_progress' }">
+      <div class="stat-icon">🔄</div>
+      <div class="stat-content">
+        <h3>{{ stats.inProgressTasks }}</h3>
+        <p>In Progress</p>
+      </div>
+    </a>
+
+    <a class="stat-card stat-card-success stat-card-clickable"
+       routerLink="/tasks"
+       [queryParams]="{ status: 'done' }">
       <div class="stat-icon">✅</div>
       <div class="stat-content">
-        <h3>{{ stats.completedTasks }}</h3>
-        <p>Completed</p>
+        <h3>{{ stats.doneTasks }}</h3>
+        <p>Done</p>
       </div>
-    </div>
-
-    <div class="stat-card stat-card-warning">
-      <div class="stat-icon">⏳</div>
-      <div class="stat-content">
-        <h3>{{ stats.pendingTasks }}</h3>
-        <p>Pending</p>
-      </div>
-    </div>
-
-    <div class="stat-card stat-card-danger">
-      <div class="stat-icon">🔥</div>
-      <div class="stat-content">
-        <h3>{{ stats.highPriorityTasks }}</h3>
-        <p>High Priority</p>
-      </div>
-    </div>
-
-    <div class="stat-card stat-card-info">
-      <div class="stat-icon">👥</div>
-      <div class="stat-content">
-        <h3>{{ stats.totalUsers }}</h3>
-        <p>Active Users</p>
-      </div>
-    </div>
+    </a>
   </div>
 
   <!-- Quick Actions -->
@@ -58,10 +48,6 @@
       <button class="action-btn action-btn-secondary" routerLink="/tasks">
         <span class="btn-icon">📝</span>
         <span>View All Tasks</span>
-      </button>
-      <button class="action-btn action-btn-tertiary" routerLink="/users">
-        <span class="btn-icon">👤</span>
-        <span>Manage Users</span>
       </button>
     </div>
   </div>
