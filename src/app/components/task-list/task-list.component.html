@@ -102,7 +102,14 @@
             </div>
             <div class="task-actions" (click)="$event.stopPropagation()">
               <button class="btn-icon" [routerLink]="['/tasks/edit', task.id]" title="Edit task">✏️</button>
-              <button class="btn-icon btn-danger" (click)="deleteTask(task)" title="Delete task">🗑️</button>
+              <button
+                *ngIf="isAdmin$ | async"
+                class="btn-icon btn-danger"
+                (click)="deleteTask(task)"
+                title="Delete task"
+              >
+                🗑️
+              </button>
             </div>
           </div>
         </div>

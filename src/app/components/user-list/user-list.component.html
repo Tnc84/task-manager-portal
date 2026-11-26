@@ -49,6 +49,17 @@
             </span>
           </div>
         </div>
+
+        <div class="user-actions" *ngIf="isAdmin$ | async" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="btn-icon btn-danger"
+            title="Delete user"
+            (click)="deleteUser(user, $event)"
+          >
+            🗑️
+          </button>
+        </div>
       </div>
     </a>
 

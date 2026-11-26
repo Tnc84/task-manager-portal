@@ -25,6 +25,10 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
+  getCachedUsers(): User[] {
+    return this.usersSubject.value;
+  }
+
   /**
    * Get all users with optional pagination
    */

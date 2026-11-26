@@ -15,7 +15,6 @@ export interface User {
 
 /**
  * User Create DTO
- * Data transfer object for creating new users
  */
 export interface UserCreate {
   email: string;
@@ -23,11 +22,11 @@ export interface UserCreate {
   password: string;
   full_name?: string | null;
   is_active?: boolean;
+  is_superuser?: boolean;
 }
 
 /**
  * User Update DTO
- * Data transfer object for updating existing users
  */
 export interface UserUpdate {
   email?: string;
@@ -35,5 +34,5 @@ export interface UserUpdate {
   password?: string;
   full_name?: string | null;
   is_active?: boolean;
+  is_superuser?: boolean;
 }
-

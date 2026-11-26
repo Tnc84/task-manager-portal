@@ -1,15 +1,14 @@
 <div class="app-container">
-  <!-- Navigation -->
   <nav class="navbar">
     <div class="nav-content">
       <div class="nav-brand">
         <h1>📋 Task Manager</h1>
       </div>
-      
+
       <ul class="nav-menu">
         <li *ngFor="let item of navItems">
-          <a 
-            [routerLink]="item.path" 
+          <a
+            [routerLink]="item.path"
             routerLinkActive="active"
             class="nav-link"
           >
@@ -18,15 +17,35 @@
           </a>
         </li>
       </ul>
+
+      <div class="actor-switcher" *ngIf="users$ | async as users">
+        <select
+          id="actorUser"
+          class="actor-select"
+          [ngModel]="selectedUserId"
+          (ngModelChange)="onActorChange($event)"
+          title="Current user"
+        >
+          <option *ngFor="let user of users" [ngValue]="user.id">
+            {{ user.full_name || user.username }}
+            {{ user.is_superuser ? '(Admin)' : '' }}
+          </option>
+        </select>
+        <span
+          class="actor-badge"
+          *ngIf="currentUser$ | async as currentUser"
+          [class.admin]="currentUser.is_superuser"
+        >
+          {{ currentUser.is_superuser ? 'Admin' : 'User' }}
+        </span>
+      </div>
     </div>
   </nav>
 
-  <!-- Main Content -->
   <main class="main-content">
     <router-outlet></router-outlet>
-</main>
+  </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <p>Task Manager Portal &copy; 2025 | Built with Angular {{ getAngularVersion() }}</p>
   </footer>

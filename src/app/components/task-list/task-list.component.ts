@@ -6,6 +6,7 @@ import { Observable, map } from 'rxjs';
 import { TaskService } from '../../services/task.service';
 import { UserService } from '../../services/user.service';
 import { ProjectService } from '../../services/project.service';
+import { CurrentUserService } from '../../services/current-user.service';
 import { Task, TaskPriority, TaskStatus, getTaskStatus } from '../../models/task.model';
 import { User } from '../../models/user.model';
 import { Project } from '../../models/project.model';
@@ -23,6 +24,7 @@ export class TaskListComponent implements OnInit {
   users$: Observable<User[]>;
   projects$: Observable<Project[]>;
   filteredTasks$: Observable<Task[]>;
+  isAdmin$: Observable<boolean>;
 
   filterStatus: 'all' | TaskStatus = 'all';
   filterPriority: TaskPriority | 'all' = 'all';
@@ -33,12 +35,14 @@ export class TaskListComponent implements OnInit {
     private taskService: TaskService,
     private userService: UserService,
     private projectService: ProjectService,
+    private currentUserService: CurrentUserService,
     private route: ActivatedRoute
   ) {
     this.tasks$ = this.taskService.tasks$;
     this.users$ = this.userService.users$;
     this.projects$ = this.projectService.projects$;
     this.filteredTasks$ = this.tasks$;
+    this.isAdmin$ = this.currentUserService.isAdmin$;
   }
 
   ngOnInit(): void {
@@ -109,9 +113,20 @@ export class TaskListComponent implements OnInit {
   }
 
   deleteTask(task: Task): void {
-    if (confirm(`Are you sure you want to delete "${task.title}"?`)) {
-      this.taskService.deleteTask(task.id).subscribe();
+    if (!this.currentUserService.currentUser?.is_superuser) {
+      alert('Only admins can delete tasks');
+      return;
     }
+
+    if (!confirm(`Are you sure you want to delete "${task.title}"?`)) {
+      return;
+    }
+
+    this.taskService.deleteTask(task.id).subscribe({
+      error: (error) => {
+        alert('Failed to delete task: ' + (error.error?.detail || error.message || 'Unknown error'));
+      }
+    });
   }
 
   getDaysUntilDue(dueDate: string | null): number | null {
