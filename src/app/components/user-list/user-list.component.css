@@ -66,6 +66,12 @@
   transition: transform 0.2s, box-shadow 0.2s;
   display: flex;
   gap: 1.5rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.user-card-clickable {
+  cursor: pointer;
 }
 
 .user-card:hover {

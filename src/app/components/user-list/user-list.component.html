@@ -12,7 +12,9 @@
   </header>
 
   <div class="users-grid" *ngIf="users$ | async as users">
-    <div class="user-card" *ngFor="let user of users">
+    <a class="user-card user-card-clickable"
+       *ngFor="let user of users"
+       [routerLink]="['/users/edit', user.id]">
       <div class="user-avatar">
         <div class="avatar-circle" [class.admin]="user.is_superuser">
           {{ getDisplayName(user).charAt(0).toUpperCase() }}
@@ -48,7 +50,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </a>
 
     <div class="empty-state" *ngIf="users.length === 0">
       <div class="empty-icon">👥</div>
