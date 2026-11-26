@@ -56,15 +56,9 @@
          [routerLink]="['/tasks/edit', task.id]"
          [style.cursor]="'pointer'">
       <div class="task-header">
-        <div class="task-checkbox" (click)="$event.stopPropagation()">
-          <input 
-            type="checkbox" 
-            [checked]="task.is_completed"
-            (change)="toggleComplete(task, $event)"
-            id="task-{{task.id}}"
-          />
-          <label for="task-{{task.id}}"></label>
-        </div>
+        <span class="status-badge" [class]="'status-' + resolveStatus(task)">
+          {{ resolveStatus(task) === 'in_progress' ? 'In Progress' : (resolveStatus(task) === 'done' ? 'Done' : 'To Do') }}
+        </span>
         <span class="priority-badge" [class]="'priority-' + task.priority">
           {{ task.priority }}
         </span>

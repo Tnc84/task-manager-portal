@@ -78,6 +78,28 @@
   border-color: #8b9aff;
 }
 
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-todo {
+  background: #d6eaf8;
+  color: #2980b9;
+}
+
+.status-in_progress {
+  background: #fef5e7;
+  color: #f39c12;
+}
+
+.status-done {
+  background: #d5f4e6;
+  color: #27ae60;
+}
+
 /* Tasks Grid */
 .tasks-grid {
   display: grid;

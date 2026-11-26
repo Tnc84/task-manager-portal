@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Observable, map } from 'rxjs';
 import { TaskService } from '../../services/task.service';
-import { Task, getTaskStatus } from '../../models/task.model';
+import { Task, TaskStatus, getTaskStatus } from '../../models/task.model';
 
 /**
  * Dashboard Component
@@ -43,15 +43,8 @@ export class DashboardComponent implements OnInit {
     );
   }
 
-  toggleComplete(task: Task, event: Event): void {
-    event.stopPropagation();
-    const nextStatus = getTaskStatus(task) === 'done' ? 'todo' : 'done';
-    this.taskService
-      .updateTask(task.id, {
-        status: nextStatus,
-        is_completed: nextStatus === 'done'
-      })
-      .subscribe();
+  resolveStatus(task: Task): TaskStatus {
+    return getTaskStatus(task);
   }
 
   ngOnInit(): void {

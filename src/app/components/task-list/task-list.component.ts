@@ -95,15 +95,8 @@ export class TaskListComponent implements OnInit {
     );
   }
 
-  toggleComplete(task: Task, event: Event): void {
-    event.stopPropagation();
-    const nextStatus: TaskStatus = getTaskStatus(task) === 'done' ? 'todo' : 'done';
-    this.taskService
-      .updateTask(task.id, {
-        status: nextStatus,
-        is_completed: nextStatus === 'done'
-      })
-      .subscribe();
+  resolveStatus(task: Task): TaskStatus {
+    return getTaskStatus(task);
   }
 
   deleteTask(task: Task): void {

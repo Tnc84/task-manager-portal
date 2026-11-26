@@ -65,17 +65,14 @@
            [class.completed]="task.is_completed"
            [routerLink]="['/tasks/edit', task.id]"
            [style.cursor]="'pointer'">
-        <div class="task-status" 
-             [class.completed]="task.is_completed"
-             (click)="toggleComplete(task, $event)"
-             [style.cursor]="'pointer'">
-          {{ task.is_completed ? '✓' : '○' }}
-        </div>
         <div class="task-details">
           <h4 [class.completed-text]="task.is_completed">{{ task.title }}</h4>
           <p>{{ task.description || 'No description' }}</p>
         </div>
         <div class="task-meta">
+          <span class="status-badge" [class]="'status-' + resolveStatus(task)">
+            {{ resolveStatus(task) === 'in_progress' ? 'In Progress' : (resolveStatus(task) === 'done' ? 'Done' : 'To Do') }}
+          </span>
           <span class="priority-badge" [class]="'priority-' + task.priority">
             {{ task.priority }}
           </span>
