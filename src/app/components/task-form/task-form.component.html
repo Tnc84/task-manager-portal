@@ -35,6 +35,24 @@
         ></textarea>
       </div>
 
+      <div class="form-group">
+        <label for="project_id">Project <span class="required">*</span></label>
+        <select
+          id="project_id"
+          formControlName="project_id"
+          class="form-control"
+          [class.invalid]="f['project_id'].invalid && f['project_id'].touched"
+        >
+          <option [ngValue]="null">Select a project</option>
+          <option *ngFor="let project of projects$ | async" [ngValue]="project.id">
+            {{ project.key }} — {{ project.name }}
+          </option>
+        </select>
+        <div class="error-message" *ngIf="f['project_id'].invalid && f['project_id'].touched">
+          <span>Please select a project</span>
+        </div>
+      </div>
+
       <!-- Priority, Status and Owner Row -->
       <div class="form-row">
         <div class="form-group">
@@ -72,7 +90,7 @@
             [class.invalid]="f['owner_id'].invalid && f['owner_id'].touched"
           >
             <option [ngValue]="null">Select a user</option>
-            <option *ngFor="let user of users$ | async" [value]="user.id">
+            <option *ngFor="let user of users$ | async" [ngValue]="user.id">
               {{ user.full_name || user.username }} ({{ user.email }})
             </option>
           </select>
@@ -117,6 +135,54 @@
         </button>
       </div>
     </form>
+
+    <section class="comments-section" *ngIf="isEditMode && taskId">
+      <h2>💬 Comments</h2>
+
+      <div class="comments-list" *ngIf="comments.length > 0; else noComments">
+        <article class="comment-item" *ngFor="let comment of comments">
+          <div class="comment-avatar">{{ getAuthorInitial(comment.author_id) }}</div>
+          <div class="comment-body">
+            <div class="comment-meta">
+              <strong>{{ getAuthorName(comment.author_id) }}</strong>
+              <span>{{ comment.created_at | date: 'short' }}</span>
+            </div>
+            <p>{{ comment.content }}</p>
+            <button type="button" class="btn-link-danger" (click)="deleteComment(comment)">Delete</button>
+          </div>
+        </article>
+      </div>
+      <ng-template #noComments>
+        <p class="no-comments">No comments yet. Start the discussion.</p>
+      </ng-template>
+
+      <div class="comment-composer">
+        <label for="comment_author">Comment as</label>
+        <select id="comment_author" [(ngModel)]="commentAuthorId" class="form-control">
+          <option *ngFor="let user of users" [ngValue]="user.id">
+            {{ user.full_name || user.username }}
+          </option>
+        </select>
+
+        <label for="new_comment">Add comment</label>
+        <textarea
+          id="new_comment"
+          [(ngModel)]="newComment"
+          class="form-control"
+          rows="3"
+          placeholder="Write a comment..."
+        ></textarea>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="addComment()"
+          [disabled]="!newComment.trim() || !commentAuthorId || isPostingComment"
+        >
+          {{ isPostingComment ? 'Posting...' : 'Post Comment' }}
+        </button>
+      </div>
+    </section>
   </div>
 </div>
 

@@ -1,0 +1,78 @@
+.form-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.form-card {
+  background: #1a1a2e;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.form-header h1 {
+  margin: 0 0 0.5rem;
+  color: #f1f1f1;
+}
+
+.form-header p {
+  margin: 0 0 1.5rem;
+  color: #b0b0b0;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #f1f1f1;
+  font-weight: 600;
+}
+
+.required {
+  color: #e74c3c;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #2c3e50;
+  border-radius: 8px;
+  background: #0f3460;
+  color: #e0e0e0;
+  box-sizing: border-box;
+}
+
+.error-message {
+  margin-top: 0.35rem;
+  color: #e74c3c;
+  font-size: 0.85rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding: 0.7rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #2c3e50;
+  color: #e0e0e0;
+}

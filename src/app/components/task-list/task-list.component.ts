@@ -4,17 +4,12 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Observable, map } from 'rxjs';
 import { TaskService } from '../../services/task.service';
+import { UserService } from '../../services/user.service';
+import { ProjectService } from '../../services/project.service';
 import { Task, TaskPriority, TaskStatus, getTaskStatus } from '../../models/task.model';
+import { User } from '../../models/user.model';
+import { Project } from '../../models/project.model';
 
-/**
- * Task List Component
- *
- * Displays all tasks with filtering, sorting capabilities
- * Following principles:
- * - Single Responsibility: Task listing and filtering only
- * - OnPush Change Detection: Performance optimized
- * - Reactive: Uses Observables for data streaming
- */
 @Component({
   selector: 'app-task-list',
   standalone: true,
@@ -25,45 +20,44 @@ import { Task, TaskPriority, TaskStatus, getTaskStatus } from '../../models/task
 })
 export class TaskListComponent implements OnInit {
   tasks$: Observable<Task[]>;
+  users$: Observable<User[]>;
+  projects$: Observable<Project[]>;
   filteredTasks$: Observable<Task[]>;
 
   filterStatus: 'all' | TaskStatus = 'all';
   filterPriority: TaskPriority | 'all' = 'all';
+  filterProjectId: number | 'all' = 'all';
   searchTerm = '';
 
   constructor(
     private taskService: TaskService,
+    private userService: UserService,
+    private projectService: ProjectService,
     private route: ActivatedRoute
   ) {
     this.tasks$ = this.taskService.tasks$;
+    this.users$ = this.userService.users$;
+    this.projects$ = this.projectService.projects$;
     this.filteredTasks$ = this.tasks$;
   }
 
   ngOnInit(): void {
+    this.userService.getUsers().subscribe();
+    this.projectService.getProjects().subscribe();
     this.taskService.getTasks().subscribe({
-      next: (tasks) => {
-        console.log('✅ Tasks loaded successfully:', tasks);
-      },
-      error: (error) => {
-        console.error('❌ Error loading tasks:', error);
-        alert('Failed to load tasks: ' + (error.message || 'Unknown error'));
-      }
+      error: (error) => alert('Failed to load tasks: ' + (error.message || 'Unknown error'))
     });
 
     this.route.queryParamMap.subscribe((params) => {
       const status = params.get('status');
       const priority = params.get('priority');
+      const projectId = params.get('projectId');
 
       this.filterStatus =
-        status === 'todo' || status === 'in_progress' || status === 'done'
-          ? status
-          : 'all';
-
+        status === 'todo' || status === 'in_progress' || status === 'done' ? status : 'all';
       this.filterPriority =
-        priority === 'low' || priority === 'medium' || priority === 'high'
-          ? priority
-          : 'all';
-
+        priority === 'low' || priority === 'medium' || priority === 'high' ? priority : 'all';
+      this.filterProjectId = projectId ? Number(projectId) : 'all';
       this.applyFilters();
     });
   }
@@ -76,11 +70,12 @@ export class TaskListComponent implements OnInit {
         if (this.filterStatus !== 'all') {
           filtered = filtered.filter((t) => getTaskStatus(t) === this.filterStatus);
         }
-
         if (this.filterPriority !== 'all') {
           filtered = filtered.filter((t) => t.priority === this.filterPriority);
         }
-
+        if (this.filterProjectId !== 'all') {
+          filtered = filtered.filter((t) => t.project_id === this.filterProjectId);
+        }
         if (this.searchTerm) {
           const term = this.searchTerm.toLowerCase();
           filtered = filtered.filter(
@@ -89,7 +84,6 @@ export class TaskListComponent implements OnInit {
               (t.description?.toLowerCase().includes(term) ?? false)
           );
         }
-
         return filtered;
       })
     );
@@ -97,6 +91,21 @@ export class TaskListComponent implements OnInit {
 
   resolveStatus(task: Task): TaskStatus {
     return getTaskStatus(task);
+  }
+
+  getAssignee(users: User[] | null, ownerId: number): string {
+    const user = users?.find((u) => u.id === ownerId);
+    return user?.full_name || user?.username || `User #${ownerId}`;
+  }
+
+  getAssigneeInitial(users: User[] | null, ownerId: number): string {
+    return this.getAssignee(users, ownerId).charAt(0).toUpperCase();
+  }
+
+  getProjectLabel(projects: Project[] | null, projectId: number | null): string {
+    if (!projectId) return 'No project';
+    const project = projects?.find((p) => p.id === projectId);
+    return project ? `${project.key}` : `#${projectId}`;
   }
 
   deleteTask(task: Task): void {
@@ -109,7 +118,6 @@ export class TaskListComponent implements OnInit {
     if (!dueDate) return null;
     const due = new Date(dueDate);
     const now = new Date();
-    const diff = due.getTime() - now.getTime();
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    return Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   }
 }

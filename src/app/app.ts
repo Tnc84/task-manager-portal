@@ -22,8 +22,10 @@ export class AppComponent {
   
   // Navigation menu items
   navItems = [
-    { path: '/dashboard', icon: '📊', label: 'Dashboard' },
+    { path: '/board', icon: '🗂️', label: 'Board' },
+    { path: '/projects', icon: '📁', label: 'Projects' },
     { path: '/tasks', icon: '📝', label: 'Tasks' },
+    { path: '/dashboard', icon: '📊', label: 'Dashboard' },
     { path: '/users', icon: '👥', label: 'Users' }
   ];
 

@@ -1,0 +1,61 @@
+<div class="board-container">
+  <header class="board-header">
+    <div>
+      <h1>🗂️ Kanban Board</h1>
+      <p>Drag cards between columns to update status</p>
+    </div>
+
+    <div class="board-controls">
+      <select class="project-select" [(ngModel)]="selectedProjectId" (ngModelChange)="onProjectChange()">
+        <option [ngValue]="null">All projects</option>
+        <option *ngFor="let project of projects$ | async" [ngValue]="project.id">
+          {{ project.key }} — {{ project.name }}
+        </option>
+      </select>
+      <a class="btn-primary" routerLink="/tasks/new">➕ New Task</a>
+    </div>
+  </header>
+
+  <ng-container *ngIf="projects$ | async as projects">
+    <ng-container *ngIf="users$ | async as users">
+      <div class="board-columns" *ngIf="columns$ | async as columns">
+        <div class="board-column" *ngFor="let column of columns">
+          <div class="column-header">
+            <h2>{{ column.title }}</h2>
+            <span class="count">{{ column.tasks.length }}</span>
+          </div>
+
+          <div
+            class="column-list"
+            cdkDropList
+            [id]="column.id"
+            [cdkDropListData]="column.tasks"
+            [cdkDropListConnectedTo]="columnIds"
+            (cdkDropListDropped)="drop($event, column.id)"
+          >
+            <a
+              class="kanban-card"
+              *ngFor="let task of column.tasks"
+              cdkDrag
+              [routerLink]="['/tasks/edit', task.id]"
+            >
+              <div class="card-title">{{ task.title }}</div>
+              <div class="card-meta">
+                <span class="priority-badge" [class]="'priority-' + task.priority">{{ task.priority }}</span>
+                <span class="project-chip" *ngIf="selectedProjectId === null">
+                  {{ getProjectName(projects, task.project_id) }}
+                </span>
+              </div>
+              <div class="assignee">
+                <span class="avatar">{{ getAssigneeInitial(users, task.owner_id) }}</span>
+                <span>{{ getAssignee(users, task.owner_id) }}</span>
+              </div>
+            </a>
+
+            <div class="empty-column" *ngIf="column.tasks.length === 0">No tasks</div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>

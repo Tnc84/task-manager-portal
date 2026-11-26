@@ -40,13 +40,43 @@
 /* Filters Section */
 .filters-section {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr;
   gap: 1rem;
   margin-bottom: 2rem;
   padding: 1.5rem;
   background: #1a1a2e;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.project-chip {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #0f3460;
+  color: #8b9aff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #c8c8c8;
+  font-size: 0.85rem;
+}
+
+.avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #667eea;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 .filter-group {

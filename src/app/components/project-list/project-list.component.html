@@ -1,0 +1,36 @@
+<div class="project-list-container">
+  <header class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>📁 Projects</h1>
+        <p>Group tasks by project / board</p>
+      </div>
+      <button class="btn-primary" routerLink="/projects/new">
+        <span>➕</span> Create Project
+      </button>
+    </div>
+  </header>
+
+  <div class="projects-grid" *ngIf="projects$ | async as projects">
+    <a
+      class="project-card"
+      *ngFor="let project of projects"
+      [routerLink]="['/board']"
+      [queryParams]="{ projectId: project.id }"
+    >
+      <div class="project-key">{{ project.key }}</div>
+      <h3>{{ project.name }}</h3>
+      <p>{{ project.description || 'No description' }}</p>
+      <div class="project-actions" (click)="$event.stopPropagation()">
+        <button class="btn-icon" [routerLink]="['/projects/edit', project.id]" title="Edit">✏️</button>
+        <button class="btn-icon btn-danger" (click)="deleteProject(project, $event)" title="Delete">🗑️</button>
+      </div>
+    </a>
+
+    <div class="empty-state" *ngIf="projects.length === 0">
+      <h3>No projects yet</h3>
+      <p>Create a project first, then add tasks to it.</p>
+      <button class="btn-primary" routerLink="/projects/new">Create Project</button>
+    </div>
+  </div>
+</div>

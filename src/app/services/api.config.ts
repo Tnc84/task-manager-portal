@@ -9,6 +9,7 @@ export const API_CONFIG = {
   endpoints: {
     users: '/users/',
     tasks: '/tasks/',
+    projects: '/projects/',
   },
 } as const;
 

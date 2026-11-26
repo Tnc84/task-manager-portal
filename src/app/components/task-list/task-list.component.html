@@ -6,13 +6,12 @@
     </button>
   </header>
 
-  <!-- Filters Section -->
   <div class="filters-section">
     <div class="filter-group">
       <label>Search:</label>
-      <input 
-        type="text" 
-        [(ngModel)]="searchTerm" 
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
         (ngModelChange)="applyFilters()"
         placeholder="Search tasks..."
         class="filter-input"
@@ -20,12 +19,18 @@
     </div>
 
     <div class="filter-group">
+      <label>Project:</label>
+      <select [(ngModel)]="filterProjectId" (ngModelChange)="applyFilters()" class="filter-select">
+        <option [ngValue]="'all'">All</option>
+        <option *ngFor="let project of projects$ | async" [ngValue]="project.id">
+          {{ project.key }} — {{ project.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-group">
       <label>Status:</label>
-      <select 
-        [(ngModel)]="filterStatus" 
-        (ngModelChange)="applyFilters()"
-        class="filter-select"
-      >
+      <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()" class="filter-select">
         <option value="all">All</option>
         <option value="todo">To Do</option>
         <option value="in_progress">In Progress</option>
@@ -35,11 +40,7 @@
 
     <div class="filter-group">
       <label>Priority:</label>
-      <select 
-        [(ngModel)]="filterPriority" 
-        (ngModelChange)="applyFilters()"
-        class="filter-select"
-      >
+      <select [(ngModel)]="filterPriority" (ngModelChange)="applyFilters()" class="filter-select">
         <option value="all">All</option>
         <option value="low">Low</option>
         <option value="medium">Medium</option>
@@ -48,70 +49,71 @@
     </div>
   </div>
 
-  <!-- Tasks Grid -->
-  <div class="tasks-grid" *ngIf="filteredTasks$ | async as tasks">
-    <div class="task-card" 
-         *ngFor="let task of tasks" 
-         [class.completed]="task.is_completed"
-         [routerLink]="['/tasks/edit', task.id]"
-         [style.cursor]="'pointer'">
-      <div class="task-header">
-        <span class="status-badge" [class]="'status-' + resolveStatus(task)">
-          {{ resolveStatus(task) === 'in_progress' ? 'In Progress' : (resolveStatus(task) === 'done' ? 'Done' : 'To Do') }}
-        </span>
-        <span class="priority-badge" [class]="'priority-' + task.priority">
-          {{ task.priority }}
-        </span>
-      </div>
+  <ng-container *ngIf="users$ | async as users">
+    <ng-container *ngIf="projects$ | async as projects">
+      <div class="tasks-grid" *ngIf="filteredTasks$ | async as tasks">
+        <div
+          class="task-card"
+          *ngFor="let task of tasks"
+          [class.completed]="task.is_completed"
+          [routerLink]="['/tasks/edit', task.id]"
+          [style.cursor]="'pointer'"
+        >
+          <div class="task-header">
+            <span class="status-badge" [class]="'status-' + resolveStatus(task)">
+              {{
+                resolveStatus(task) === 'in_progress'
+                  ? 'In Progress'
+                  : resolveStatus(task) === 'done'
+                    ? 'Done'
+                    : 'To Do'
+              }}
+            </span>
+            <span class="priority-badge" [class]="'priority-' + task.priority">
+              {{ task.priority }}
+            </span>
+          </div>
 
-      <div class="task-body">
-        <h3 [class.completed-text]="task.is_completed">{{ task.title }}</h3>
-        <p *ngIf="task.description">{{ task.description }}</p>
-      </div>
+          <div class="task-body">
+            <h3 [class.completed-text]="task.is_completed">{{ task.title }}</h3>
+            <p *ngIf="task.description">{{ task.description }}</p>
+          </div>
 
-      <div class="task-footer">
-        <div class="task-info">
-          <span *ngIf="task.due_date" class="due-date" 
+          <div class="task-footer">
+            <div class="task-info">
+              <span class="project-chip">📁 {{ getProjectLabel(projects, task.project_id) }}</span>
+              <span class="assignee">
+                <span class="avatar">{{ getAssigneeInitial(users, task.owner_id) }}</span>
+                {{ getAssignee(users, task.owner_id) }}
+              </span>
+              <span
+                *ngIf="task.due_date"
+                class="due-date"
                 [class.overdue]="getDaysUntilDue(task.due_date)! < 0"
-                [class.due-soon]="getDaysUntilDue(task.due_date)! >= 0 && getDaysUntilDue(task.due_date)! <= 3">
-            📅 
-            <ng-container *ngIf="getDaysUntilDue(task.due_date)! < 0">
-              Overdue
-            </ng-container>
-            <ng-container *ngIf="getDaysUntilDue(task.due_date)! === 0">
-              Due today
-            </ng-container>
-            <ng-container *ngIf="getDaysUntilDue(task.due_date)! > 0">
-              Due in {{ getDaysUntilDue(task.due_date) }} days
-            </ng-container>
-          </span>
-          <span class="owner-id">👤 Owner: {{ task.owner_id }}</span>
+                [class.due-soon]="getDaysUntilDue(task.due_date)! >= 0 && getDaysUntilDue(task.due_date)! <= 3"
+              >
+                📅
+                <ng-container *ngIf="getDaysUntilDue(task.due_date)! < 0">Overdue</ng-container>
+                <ng-container *ngIf="getDaysUntilDue(task.due_date)! === 0">Due today</ng-container>
+                <ng-container *ngIf="getDaysUntilDue(task.due_date)! > 0">
+                  Due in {{ getDaysUntilDue(task.due_date) }} days
+                </ng-container>
+              </span>
+            </div>
+            <div class="task-actions" (click)="$event.stopPropagation()">
+              <button class="btn-icon" [routerLink]="['/tasks/edit', task.id]" title="Edit task">✏️</button>
+              <button class="btn-icon btn-danger" (click)="deleteTask(task)" title="Delete task">🗑️</button>
+            </div>
+          </div>
         </div>
-        <div class="task-actions" (click)="$event.stopPropagation()">
-          <button 
-            class="btn-icon" 
-            [routerLink]="['/tasks/edit', task.id]"
-            title="Edit task"
-          >
-            ✏️
-          </button>
-          <button 
-            class="btn-icon btn-danger" 
-            (click)="deleteTask(task)"
-            title="Delete task"
-          >
-            🗑️
-          </button>
+
+        <div class="empty-state" *ngIf="tasks.length === 0">
+          <div class="empty-icon">📭</div>
+          <h3>No tasks found</h3>
+          <p>Try adjusting your filters or create a new task</p>
+          <button class="btn-primary" routerLink="/tasks/new">Create Task</button>
         </div>
       </div>
-    </div>
-
-    <div class="empty-state" *ngIf="tasks.length === 0">
-      <div class="empty-icon">📭</div>
-      <h3>No tasks found</h3>
-      <p>Try adjusting your filters or create a new task</p>
-      <button class="btn-primary" routerLink="/tasks/new">Create Task</button>
-    </div>
-  </div>
+    </ng-container>
+  </ng-container>
 </div>
-
