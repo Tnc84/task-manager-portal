@@ -32,7 +32,9 @@ export class DashboardComponent implements OnInit {
   }>;
 
   constructor(private taskService: TaskService) {
-    this.tasks$ = this.taskService.tasks$;
+    this.tasks$ = this.taskService.tasks$.pipe(
+      map((tasks) => tasks.filter((t) => !t.deleted_at))
+    );
 
     this.stats$ = this.tasks$.pipe(
       map((tasks) => ({

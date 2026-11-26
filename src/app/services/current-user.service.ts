@@ -40,7 +40,7 @@ export class CurrentUserService {
     }
 
     const selected =
-      this.userService.getCachedUsers().find((u) => u.id === userId) ?? null;
+      this.userService.getActiveUsers().find((u) => u.id === userId) ?? null;
 
     if (selected) {
       localStorage.setItem(STORAGE_KEY, String(selected.id));
@@ -50,7 +50,7 @@ export class CurrentUserService {
 
     this.userService.getUsers().subscribe({
       next: (users) => {
-        const user = users.find((u) => u.id === userId) ?? null;
+        const user = users.find((u) => u.id === userId && !u.deleted_at) ?? null;
         if (user) {
           localStorage.setItem(STORAGE_KEY, String(user.id));
         } else {
@@ -62,9 +62,10 @@ export class CurrentUserService {
   }
 
   private syncFromUsers(users: User[]): void {
+    const active = users.filter((u) => !u.deleted_at);
     const savedId = Number(localStorage.getItem(STORAGE_KEY));
-    const savedUser = users.find((u) => u.id === savedId);
-    const selected = savedUser ?? users.find((u) => u.is_superuser) ?? users[0] ?? null;
+    const savedUser = active.find((u) => u.id === savedId);
+    const selected = savedUser ?? active.find((u) => u.is_superuser) ?? active[0] ?? null;
 
     if (selected) {
       localStorage.setItem(STORAGE_KEY, String(selected.id));

@@ -13,18 +13,23 @@ export class TaskService {
   private tasksSubject = new BehaviorSubject<Task[]>([]);
   public tasks$ = this.tasksSubject.asObservable();
   private lastProjectFilter: number | null | undefined = undefined;
+  private lastIncludeDeleted = false;
 
   constructor(private http: HttpClient) {}
 
   getTasks(
     skip: number = 0,
     limit: number = 100,
-    projectId?: number | null
+    projectId?: number | null,
+    includeDeleted = false
   ): Observable<Task[]> {
     this.lastProjectFilter = projectId;
+    this.lastIncludeDeleted = includeDeleted;
+
     let params = new HttpParams()
       .set('skip', skip.toString())
-      .set('limit', limit.toString());
+      .set('limit', limit.toString())
+      .set('include_deleted', String(includeDeleted));
 
     if (projectId != null) {
       params = params.set('project_id', projectId.toString());
@@ -35,8 +40,9 @@ export class TaskService {
     );
   }
 
-  getTaskById(id: number): Observable<Task> {
-    return this.http.get<Task>(`${this.apiUrl}${id}`);
+  getTaskById(id: number, includeDeleted = false): Observable<Task> {
+    const params = new HttpParams().set('include_deleted', String(includeDeleted));
+    return this.http.get<Task>(`${this.apiUrl}${id}`, { params });
   }
 
   createTask(task: TaskCreate): Observable<Task> {
@@ -58,6 +64,6 @@ export class TaskService {
   }
 
   private refreshTasks(): void {
-    this.getTasks(0, 100, this.lastProjectFilter).subscribe();
+    this.getTasks(0, 100, this.lastProjectFilter, this.lastIncludeDeleted).subscribe();
   }
 }

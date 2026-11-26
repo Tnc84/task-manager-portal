@@ -47,23 +47,26 @@ export class KanbanBoardComponent implements OnInit {
     this.projects$ = this.projectService.projects$;
     this.users$ = this.userService.users$;
     this.columns$ = this.taskService.tasks$.pipe(
-      map((tasks) => [
-        {
-          id: 'todo',
-          title: 'To Do',
-          tasks: tasks.filter((t) => getTaskStatus(t) === 'todo')
-        },
-        {
-          id: 'in_progress',
-          title: 'In Progress',
-          tasks: tasks.filter((t) => getTaskStatus(t) === 'in_progress')
-        },
-        {
-          id: 'done',
-          title: 'Done',
-          tasks: tasks.filter((t) => getTaskStatus(t) === 'done')
-        }
-      ])
+      map((tasks) => {
+        const active = tasks.filter((t) => !t.deleted_at);
+        return [
+          {
+            id: 'todo' as const,
+            title: 'To Do',
+            tasks: active.filter((t) => getTaskStatus(t) === 'todo')
+          },
+          {
+            id: 'in_progress' as const,
+            title: 'In Progress',
+            tasks: active.filter((t) => getTaskStatus(t) === 'in_progress')
+          },
+          {
+            id: 'done' as const,
+            title: 'Done',
+            tasks: active.filter((t) => getTaskStatus(t) === 'done')
+          }
+        ];
+      })
     );
   }
 

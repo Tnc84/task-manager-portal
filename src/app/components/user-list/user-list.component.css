@@ -151,6 +151,25 @@
   color: #e74c3c;
 }
 
+.deleted-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #2c3e50;
+  color: #bdc3c7;
+}
+
+.user-card.deleted {
+  opacity: 0.55;
+  pointer-events: auto;
+}
+
+.user-card.deleted:hover {
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
 .user-details {
   display: flex;
   flex-direction: column;

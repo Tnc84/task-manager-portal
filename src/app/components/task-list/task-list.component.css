@@ -165,9 +165,30 @@
   opacity: 0.6;
 }
 
+.task-card.deleted {
+  opacity: 0.55;
+  border-color: #7f8c8d;
+}
+
+.task-card.deleted:hover {
+  transform: none;
+  border-color: #7f8c8d;
+}
+
+.deleted-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #2c3e50;
+  color: #bdc3c7;
+}
+
 .task-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
   align-items: center;
 }
 

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { TaskService } from '../../services/task.service';
 import { UserService } from '../../services/user.service';
 import { ProjectService } from '../../services/project.service';
@@ -51,15 +51,17 @@ export class TaskFormComponent implements OnInit {
       is_completed: [false]
     });
 
-    this.users$ = this.userService.users$;
+    this.users$ = this.userService.users$.pipe(
+      map((users) => users.filter((user) => !user.deleted_at))
+    );
     this.projects$ = this.projectService.projects$;
   }
 
   ngOnInit(): void {
     this.userService.getUsers().subscribe((users) => {
-      this.users = users;
-      if (!this.commentAuthorId && users.length > 0) {
-        this.commentAuthorId = users[0].id;
+      this.users = users.filter((user) => !user.deleted_at);
+      if (!this.commentAuthorId && this.users.length > 0) {
+        this.commentAuthorId = this.users[0].id;
       }
     });
     this.projectService.getProjects().subscribe();

@@ -1,114 +1,57 @@
-# 🚀 Quick Start Guide
+# Quick Start Guide
 
-## Starting the Application
+## Start (web)
 
-### 1. Install Dependencies (if not already done)
 ```bash
 cd task-manager-portal
 npm install
-```
-
-### 2. Start the Development Server
-```bash
 npm start
 ```
 
-The application will be available at: **http://localhost:4200**
+App: **http://localhost:4200** (deschide pe `/board`)
 
-### 3. Ensure Backend API is Running
-Make sure the FastAPI backend is running on **http://localhost:8000**
+Backend FastAPI: **http://localhost:8000**
 
-## First Time Setup
+## Desktop Windows
 
-1. **Navigate to the Dashboard** (http://localhost:4200/dashboard)
-   - View task statistics and overview
+```bash
+npm run electron:pack
+```
 
-2. **Explore Tasks** (http://localhost:4200/tasks)
-   - See all tasks
-   - Filter by status and priority
-   - Search tasks
+`.exe` în `desktop-build/`. Dev: `npm run electron:dev`.
 
-3. **Create a New Task** (http://localhost:4200/tasks/new)
-   - Fill in task details
-   - Assign to a user
-   - Set priority and due date
+În `electron/backend.config.json`, pentru pack, setează `backend.root` absolut către `Task_Manager`.
 
-4. **View Users** (http://localhost:4200/users)
-   - See all registered users
+## First steps
 
-## Available Scripts
+1. **Board** — mută carduri între To Do / In Progress / Done
+2. **Projects** — creează un proiect (name + **key**, ex. `WEB`)
+3. **Tasks** — creează task cu project + assignee; pe edit adaugă comments
+4. **Users** — creează user; bifează Admin dacă e nevoie
+5. **Acting as** (header) — alege un admin pentru delete / vedere soft-deleted
 
-- `npm start` - Start development server (http://localhost:4200)
-- `npm run build` - Build for production
-- `npm run watch` - Build and watch for changes
-- `npm test` - Run unit tests
+## Scripts
 
-## Key Features to Try
-
-### Dashboard
-- ✅ View task statistics cards
-- ✅ Quick action buttons
-- ✅ Recent tasks preview
-
-### Task Management
-- ✅ Create new tasks
-- ✅ Edit existing tasks
-- ✅ Mark tasks as complete
-- ✅ Delete tasks
-- ✅ Filter by status (All/Pending/Completed)
-- ✅ Filter by priority (Low/Medium/High)
-- ✅ Search by title or description
-
-### Task Features
-- 📅 Due date tracking
-- 🔥 Priority levels
-- ✏️ Rich descriptions
-- 👤 User assignment
-- ✓ Completion status
-
-## Sample Data
-
-The API comes with pre-populated sample data:
-
-**Users:**
-- Admin (admin@taskmanager.com)
-- John Doe (john.doe@example.com)
-- Jane Smith (jane.smith@example.com)
-
-**Tasks:**
-- Various tasks with different priorities and statuses
-- Tasks assigned to different users
+| Script | Role |
+|--------|------|
+| `npm start` | Dev server :4200 |
+| `npm run build` | Production build |
+| `npm run electron:dev` | Electron fără pack |
+| `npm run electron:pack` | Build `.exe` → `desktop-build/` |
 
 ## Tips
 
-1. **Creating Tasks**: Always assign a task to a user (required field)
-2. **Filtering**: Use multiple filters together for precise results
-3. **Due Dates**: Tasks show visual indicators for overdue items
-4. **Responsive**: Try the app on mobile - it's fully responsive!
+- Task fără proiect nu trece validarea
+- Delete pe task/user = soft delete; doar admin le vede după
+- Board nu arată task-uri șterse
+- Dacă API e down: verifică backend + CORS + PostgreSQL
 
 ## Troubleshooting
 
-### Application won't start?
-- Ensure you're in the `task-manager-portal` directory
-- Run `npm install` again
-- Check that port 4200 is available
+- Port 4200 ocupat → `ng serve --port 4300`
+- Fără date → backend pe :8000 + header actor dacă e cazul
+- Packaged `.exe` nu pornește backend → path absolut în `backend.config.json`
 
-### Can't see tasks?
-- Verify the backend API is running on http://localhost:8000
-- Check browser console for errors
-- Ensure API endpoints are accessible
+---
 
-### Styling issues?
-- Clear browser cache
-- Hard refresh (Ctrl+Shift+R or Cmd+Shift+R)
-
-## What's Next?
-
-1. Create your first task
-2. Try filtering and searching
-3. Mark some tasks as complete
-4. Explore the user management section
-5. Check out the responsive design on mobile
-
-Enjoy using Task Manager Portal! 🎉
-
+**Last Updated**: November 26, 2025

@@ -14,7 +14,8 @@
   <div class="users-grid" *ngIf="users$ | async as users">
     <a class="user-card user-card-clickable"
        *ngFor="let user of users"
-       [routerLink]="['/users/edit', user.id]">
+       [class.deleted]="isDeleted(user)"
+       [routerLink]="isDeleted(user) ? null : ['/users/edit', user.id]">
       <div class="user-avatar">
         <div class="avatar-circle" [class.admin]="user.is_superuser">
           {{ getDisplayName(user).charAt(0).toUpperCase() }}
@@ -27,6 +28,7 @@
           <span class="role-badge" [class.admin]="user.is_superuser">
             {{ getRoleBadge(user) }}
           </span>
+          <span *ngIf="isDeleted(user)" class="deleted-badge">Deleted</span>
         </div>
         
         <div class="user-details">
@@ -50,7 +52,11 @@
           </div>
         </div>
 
-        <div class="user-actions" *ngIf="isAdmin$ | async" (click)="$event.stopPropagation()">
+        <div
+          class="user-actions"
+          *ngIf="(isAdmin$ | async) && !isDeleted(user)"
+          (click)="$event.stopPropagation()"
+        >
           <button
             type="button"
             class="btn-icon btn-danger"

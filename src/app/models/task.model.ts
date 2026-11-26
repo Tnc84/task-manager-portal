@@ -23,6 +23,7 @@ export interface Task {
   project_id: number | null;
   created_at: string;
   updated_at: string | null;
+  deleted_at: string | null;
 }
 
 export interface TaskCreate {

@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, filter, take } from 'rxjs';
 import { UserService } from '../../services/user.service';
 import { CurrentUserService } from '../../services/current-user.service';
 import { User } from '../../models/user.model';
@@ -27,11 +27,22 @@ export class UserListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.userService.getUsers().subscribe({
-      error: (error) => {
-        alert('Failed to load users: ' + (error.message || 'Unknown error'));
-      }
-    });
+    this.currentUserService.currentUser$
+      .pipe(
+        filter((user): user is NonNullable<typeof user> => user !== null),
+        take(1)
+      )
+      .subscribe((user) => {
+        this.userService.getUsers(0, 100, !!user.is_superuser).subscribe({
+          error: (error) => {
+            alert('Failed to load users: ' + (error.message || 'Unknown error'));
+          }
+        });
+      });
+  }
+
+  isDeleted(user: User): boolean {
+    return !!user.deleted_at;
   }
 
   getDisplayName(user: User): string {
@@ -48,6 +59,10 @@ export class UserListComponent implements OnInit {
 
     if (!this.currentUserService.currentUser?.is_superuser) {
       alert('Only admins can delete users');
+      return;
+    }
+
+    if (user.deleted_at) {
       return;
     }
 

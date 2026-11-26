@@ -26,10 +26,12 @@
           (ngModelChange)="onActorChange($event)"
           title="Current user"
         >
-          <option *ngFor="let user of users" [ngValue]="user.id">
-            {{ user.full_name || user.username }}
-            {{ user.is_superuser ? '(Admin)' : '' }}
-          </option>
+          <ng-container *ngFor="let user of users">
+            <option *ngIf="!user.deleted_at" [ngValue]="user.id">
+              {{ user.full_name || user.username }}
+              {{ user.is_superuser ? '(Admin)' : '' }}
+            </option>
+          </ng-container>
         </select>
         <span
           class="actor-badge"

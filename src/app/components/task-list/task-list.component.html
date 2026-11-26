@@ -56,8 +56,9 @@
           class="task-card"
           *ngFor="let task of tasks"
           [class.completed]="task.is_completed"
-          [routerLink]="['/tasks/edit', task.id]"
-          [style.cursor]="'pointer'"
+          [class.deleted]="isDeleted(task)"
+          [routerLink]="isDeleted(task) ? null : ['/tasks/edit', task.id]"
+          [style.cursor]="isDeleted(task) ? 'default' : 'pointer'"
         >
           <div class="task-header">
             <span class="status-badge" [class]="'status-' + resolveStatus(task)">
@@ -72,6 +73,7 @@
             <span class="priority-badge" [class]="'priority-' + task.priority">
               {{ task.priority }}
             </span>
+            <span *ngIf="isDeleted(task)" class="deleted-badge">Deleted</span>
           </div>
 
           <div class="task-body">
@@ -100,7 +102,7 @@
                 </ng-container>
               </span>
             </div>
-            <div class="task-actions" (click)="$event.stopPropagation()">
+            <div class="task-actions" (click)="$event.stopPropagation()" *ngIf="!isDeleted(task)">
               <button class="btn-icon" [routerLink]="['/tasks/edit', task.id]" title="Edit task">✏️</button>
               <button
                 *ngIf="isAdmin$ | async"

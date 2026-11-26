@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Observable, map } from 'rxjs';
+import { Observable, filter, map, take } from 'rxjs';
 import { TaskService } from '../../services/task.service';
 import { UserService } from '../../services/user.service';
 import { ProjectService } from '../../services/project.service';
@@ -46,11 +46,20 @@ export class TaskListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.userService.getUsers().subscribe();
     this.projectService.getProjects().subscribe();
-    this.taskService.getTasks().subscribe({
-      error: (error) => alert('Failed to load tasks: ' + (error.message || 'Unknown error'))
-    });
+
+    this.currentUserService.currentUser$
+      .pipe(
+        filter((user): user is NonNullable<typeof user> => user !== null),
+        take(1)
+      )
+      .subscribe((user) => {
+        const isAdmin = !!user.is_superuser;
+        this.userService.getUsers(0, 100, isAdmin).subscribe();
+        this.taskService.getTasks(0, 100, undefined, isAdmin).subscribe({
+          error: (error) => alert('Failed to load tasks: ' + (error.message || 'Unknown error'))
+        });
+      });
 
     this.route.queryParamMap.subscribe((params) => {
       const status = params.get('status');
@@ -112,9 +121,17 @@ export class TaskListComponent implements OnInit {
     return project ? `${project.key}` : `#${projectId}`;
   }
 
+  isDeleted(task: Task): boolean {
+    return !!task.deleted_at;
+  }
+
   deleteTask(task: Task): void {
     if (!this.currentUserService.currentUser?.is_superuser) {
       alert('Only admins can delete tasks');
+      return;
+    }
+
+    if (task.deleted_at) {
       return;
     }
 
