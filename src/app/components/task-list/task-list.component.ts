@@ -88,7 +88,8 @@ export class TaskListComponent implements OnInit {
   /**
    * Toggle task completion status
    */
-  toggleComplete(task: Task): void {
+  toggleComplete(task: Task, event: Event): void {
+    event.stopPropagation(); // Prevent triggering task click
     this.taskService.updateTask(task.id, { 
       is_completed: !task.is_completed 
     }).subscribe();

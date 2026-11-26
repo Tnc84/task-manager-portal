@@ -74,8 +74,15 @@
     </div>
     
     <div class="tasks-preview" *ngIf="tasks$ | async as tasks">
-      <div class="task-item" *ngFor="let task of tasks.slice(0, 5)">
-        <div class="task-status" [class.completed]="task.is_completed">
+      <div class="task-item" 
+           *ngFor="let task of tasks.slice(0, 5)"
+           [class.completed]="task.is_completed"
+           [routerLink]="['/tasks/edit', task.id]"
+           [style.cursor]="'pointer'">
+        <div class="task-status" 
+             [class.completed]="task.is_completed"
+             (click)="toggleComplete(task, $event)"
+             [style.cursor]="'pointer'">
           {{ task.is_completed ? '✓' : '○' }}
         </div>
         <div class="task-details">

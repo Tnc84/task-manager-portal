@@ -56,6 +56,16 @@ export class DashboardComponent implements OnInit {
     );
   }
 
+  /**
+   * Toggle task completion status
+   */
+  toggleComplete(task: Task, event: Event): void {
+    event.stopPropagation(); // Prevent triggering task click
+    this.taskService.updateTask(task.id, { 
+      is_completed: !task.is_completed 
+    }).subscribe();
+  }
+
   ngOnInit(): void {
     // Initialize data loading
     this.taskService.getTasks().subscribe({

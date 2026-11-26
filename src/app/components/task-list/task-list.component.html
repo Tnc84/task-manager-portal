@@ -49,13 +49,17 @@
 
   <!-- Tasks Grid -->
   <div class="tasks-grid" *ngIf="filteredTasks$ | async as tasks">
-    <div class="task-card" *ngFor="let task of tasks" [class.completed]="task.is_completed">
+    <div class="task-card" 
+         *ngFor="let task of tasks" 
+         [class.completed]="task.is_completed"
+         [routerLink]="['/tasks/edit', task.id]"
+         [style.cursor]="'pointer'">
       <div class="task-header">
-        <div class="task-checkbox">
+        <div class="task-checkbox" (click)="$event.stopPropagation()">
           <input 
             type="checkbox" 
             [checked]="task.is_completed"
-            (change)="toggleComplete(task)"
+            (change)="toggleComplete(task, $event)"
             id="task-{{task.id}}"
           />
           <label for="task-{{task.id}}"></label>
@@ -88,7 +92,7 @@
           </span>
           <span class="owner-id">👤 Owner: {{ task.owner_id }}</span>
         </div>
-        <div class="task-actions">
+        <div class="task-actions" (click)="$event.stopPropagation()">
           <button 
             class="btn-icon" 
             [routerLink]="['/tasks/edit', task.id]"
